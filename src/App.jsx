@@ -8,11 +8,13 @@ import { fetchEvents } from "./sotre/slices/EventSlice";
 import { setUser } from "./sotre/slices/AuthSlice";
 import { fetchCourses } from "./sotre/slices/CoursSlice";
 import { fetchSchedules } from "./sotre/slices/ScheduleSlice";
+import "./App.css";
 
-function App(){
+function App() {
   const location = useLocation();
   const { role } = useSelector((state) => state.authUser);
   const dispatch = useDispatch();
+  const [isLogOut, setIsLogOut] = useState(false);
   useEffect(() => {
     window.scroll(0, 0);
   }, [location.pathname]);
@@ -42,29 +44,29 @@ function App(){
       await dispatch(fetchCourses({ urlApi: "getcourses", methodHTTP: "GET" }));
     }
     async function fetchScheduleData() {
-      await dispatch(fetchSchedules({
-        urlApi: "getschedules",
-        methodHTTP: "GET"
-      }));
+      await dispatch(
+        fetchSchedules({
+          urlApi: "getschedules",
+          methodHTTP: "GET",
+        })
+      );
     }
     fetchEventData();
     fetchCoursesData();
     fetchScheduleData();
   }, []);
-  const [isLogOut, setIsLogOut] = useState(false);
 
-  if (isLogOut) {
-    return <Loader />;
-  }
+  if (isLogOut) return <Loader />;
+
   return (
     <>
-      <header className="sticky top-0 z-50">
+      <header className="sticky top-0 z-99">
         <Navigation setIsLogOut={setIsLogOut} />
       </header>
       <main className="h-fit">
         <Outlet />
       </main>
-      {(role === "admin" && location.pathname.includes("dashboard")) ? null : (
+      {role === "admin" && location.pathname.includes("dashboard") ? null : (
         <Footer />
       )}
     </>

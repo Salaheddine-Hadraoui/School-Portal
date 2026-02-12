@@ -13,9 +13,7 @@ export default function Contact() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Map */}
           <MapFrame />
-          {/* Contact Information */}
           <ContactInfo />
         </div>
       </div>

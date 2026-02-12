@@ -80,7 +80,7 @@ export default function ShedulesDashboard() {
         <ButtonNav text={"Ajouter un horaire"} to={"../add-schedule"} />
       </div>
       <div className="bg-white rounded-lg shadow p-6">
-        <div className="mb-2.5  flex justify-end items-center w-70">
+        <div className="bg-white rounded-lg shadow p-6">
           <SelectDropdown
             type="filiers"
             value={filterSection.filiers_id}

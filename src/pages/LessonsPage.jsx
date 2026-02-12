@@ -1,18 +1,13 @@
-import { useState, useEffect, useRef } from "react";
-import {
-  Search,
-  Book,
-  Filter,
-  X,
-  ArrowRight,
-  Grid2x2CheckIcon,
-} from "lucide-react";
+import { useState, useEffect, useRef, useMemo } from "react";
+import { Book, X, ArrowRight, Grid2x2CheckIcon } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { useSelector } from "react-redux";
 import { PdfViewer } from "pdfjskit";
 import Loader from "../Loader";
 import { useNavigate } from "react-router-dom";
+import SearchInput from "../components/SearchInput";
+import SearchSelect from "../components/SearchSelect";
 
 export const handleDownloading = (fileName) => {
   const url = `${import.meta.env.VITE_WEB_URL}/storage/${fileName}`;
@@ -28,21 +23,24 @@ export default function LessonsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedModule, setSelectedModule] = useState("all");
   const [selectedPdf, setSelectedPdf] = useState(null);
-
-  const modules = [
-    "all",
-    ...new Set(courses.map((course) => course.module?.name)),
-  ];
   const pdfViewerRef = useRef(null);
 
-  const filteredCourses = courses.filter((course) => {
-    const matchesSearch = course.name
-      .toLowerCase()
-      .includes(searchTerm.toLowerCase());
-    const matchesModule =
-      selectedModule === "all" || course.module?.name === selectedModule;
-    return matchesSearch && matchesModule;
-  });
+  const isAuthenticated = !localStorage.getItem("auth_token");
+
+  const modules = useMemo(() => {
+    return ["all", ...new Set(courses.map((course) => course.module?.name))];
+  }, [courses]);
+
+  const filteredCourses = useMemo(() => {
+    return courses.filter((course) => {
+      const matchesSearch = course.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      const matchesModule =
+        selectedModule === "all" || course.module?.name === selectedModule;
+      return matchesSearch && matchesModule;
+    });
+  }, [courses, searchTerm, selectedModule]);
 
   const handleViewPdf = (coursePdf) => {
     const token = localStorage.getItem("auth_token");
@@ -65,6 +63,7 @@ export default function LessonsPage() {
         }`,
         width: "100%",
         height: "85%",
+        index: 99999,
         theme: "slate, classic-dark",
         permissions: {
           downloadOriginal: false,
@@ -92,56 +91,52 @@ export default function LessonsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="bg-gray-50 py-8">
       {isLoggedIn === "not" && <GetAccesCardToast />}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-blue-900 mb-8">
+      <div className="mx-auto px-8 sm:px-6 lg:px-8">
+        <h1
+          className="md:first-letter:text-[2em] md:text-[4.5em] text-6xl transition-[font-size]
+         duration-150 font-bold text-[var(--primary)] mb-4"
+        >
           Matériels de Cours
         </h1>
 
-        <div className="bg-white rounded-xl shadow-md p-6 mb-8">
+        <div className="bg-white rounded-xl shadow-md px-6 py-3 p mb-8">
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <input
-                type="text"
-                placeholder="Rechercher des cours..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="outline-0 pl-10 w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-              />
-            </div>
-
-            <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <select
-                value={selectedModule}
-                onChange={(e) => setSelectedModule(e.target.value)}
-                className="outline-0 pl-10 w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-              >
-                {modules.map((module) => (
-                  <option key={module} value={module}>
-                    {module === "all" ? "Tous les modules" : module}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SearchInput
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+            />
+            <SearchSelect
+              modules={modules}
+              selectedModule={selectedModule}
+              setSelectedModule={setSelectedModule}
+            />
           </div>
         </div>
 
-        <div className="relative grid gap-6 md:grid-cols-2">
+        <div
+          className="grid gap-8 
+              sm:grid-cols-1 
+              md:grid-cols-2 
+              lg:grid-cols-3 
+              xl:grid-cols-4 
+              py-8 mt-4 relative"
+        >
           {loading ? (
             <Loader />
           ) : (
             filteredCourses.map((course) => (
               <div
                 key={course.id}
-                className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+                className="lesson-card bg-white rounded-xl shadow-md overflow-hidden
+                 border-2 border-transparent hover:border-[var(--primary)]
+                 transition-all"
               >
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center">
-                      <Book className="h-6 w-6 text-blue-700 mr-2" />
+                      <Book className="h-6 w-6 text-[var(--primary)] mr-2" />
                       <h3 className="text-xl font-semibold text-gray-900">
                         {course.name}
                       </h3>
@@ -172,6 +167,7 @@ export default function LessonsPage() {
                           onClick={() => {
                             handleDownloading(course.course_pdf);
                           }}
+                          isAuthenticated={isAuthenticated}
                         />
                       </div>
                     </div>
@@ -184,7 +180,7 @@ export default function LessonsPage() {
       </div>
 
       {selectedPdf && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-999">
           <div className="bg-white rounded-lg p-4 relative max-w-5xl w-full h-[90%] overflow-auto">
             <button
               onClick={handleCloseModal}
@@ -266,11 +262,13 @@ export const GetAccesCardToast = () => {
   );
 };
 
-export const DownloadBtn = ({ text, onClick }) => {
+export const DownloadBtn = ({ text, onClick, isAuthenticated }) => {
   return (
     <button
-      disabled={!localStorage.getItem("auth_token")}
-      className="bg-white w-36 h-11 flex items-center justify-center gap-5 border border-gray-300 text-sm cursor-pointer transition-all duration-300 rounded-lg hover:shadow-md group"
+      disabled={isAuthenticated}
+      className="group bg-white text-[var(--primary)] w-36 h-11 flex items-center
+        justify-center gap-5 border border-gray-300 text-sm cursor-pointer transition-all
+        duration-300 rounded-lg hover:shadow-md hover:border-2 hover:border-[var(--primary)]"
       onClick={onClick}
     >
       <span className="w-[15px] h-auto flex items-end justify-center relative">
@@ -282,11 +280,15 @@ export const DownloadBtn = ({ text, onClick }) => {
         >
           <path
             strokeWidth={5}
-            stroke="black"
+            stroke="var(--primary)"
             d="M41.7322 11.7678L42.4645 12.5H43.5H68.5V64.5H2.5V2.5H32.4645L41.7322 11.7678Z"
           />
         </svg>
-        <span className="absolute w-full bottom-0 h-[70%] border-2 border-black border-b border-b-black bg-white skew-x-[-40deg] origin-bottom-right transition-all duration-500 group-hover:h-[50%] group-hover:skew-x-[-55deg]" />
+        <span
+          className="absolute w-full bottom-0 h-[70%] border-2 border-[var(--primary)] border-b
+            border-b-[var(--primary)] bg-white skew-x-[-40deg] origin-bottom-right transition-all 
+            duration-500 group-hover:h-[50%] group-hover:skew-x-[-55deg]"
+        />
       </span>
       {text}
     </button>

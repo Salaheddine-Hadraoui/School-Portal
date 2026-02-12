@@ -1,109 +1,118 @@
 import React from "react";
-import { ArrowBigRightDash, Calendar, Clock10Icon, MapPin } from "lucide-react";
+import { ArrowRight, Calendar, Clock10, MapPin } from "lucide-react";
 import { useSelector } from "react-redux";
 import Loader from "../Loader";
-import { useNavigate} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { TitleSection } from "../components/Apropos";
 
 export default function EventsPage() {
   const { events, loading } = useSelector((state) => state.EventsData);
 
-  
-
   return (
-    <div className="min-h-screen bg-gray-50 py-4">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-        <TitleSection title={"Événements"} />
-        <div className="text-center m-7">
-          <h1 className="text-4xl font-bold text-amber-400 mb-4">
+    <section className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-10">
+      <div className="mx-auto px-6 relative">
+        <TitleSection title="Événements" />
+
+        <div className="text-center my-12">
+          <h1
+            className="md:first-letter:text-[2em] md:text-[4.5em] text-6xl transition-[font-size]
+         duration-150 font-bold text-[var(--primary)] mb-4"
+          >
             Événements à Venir
           </h1>
-          <p className="text-xl text-gray-600">
-            Découvrez nos prochains événements et activités
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Découvrez nos prochains événements, ateliers, et activités organisés
+            par notre établissement.
           </p>
         </div>
-        {loading ? (
-          <Loader />
-        ) : (
-          <div className="flex flex-col md:flex-row md:overflow-x-auto gap-6 md:snap-x md:snap-mandatory mt-4 pb-4 px-2">
-            {events.length > 0 ? (
-              events.map((event) => (
-                <div
-                  key={event.id}
-                  className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow 
-                   snap-start flex-shrink-0 md:min-w-[320px] min-w-[320px]"
-                >
-                  <div
-                    className="h-48 bg-cover bg-center"
-                    style={{
-                      backgroundImage: `url(${
-                        import.meta.env.VITE_WEB_URL
-                      }/storage/${event.image})`,
-                    }}
+        <div
+          className="grid gap-8 
+              sm:grid-cols-1 
+              md:grid-cols-2 
+              lg:grid-cols-3 
+              xl:grid-cols-4 
+              py-8 mt-4 relative"
+        >
+          {loading ? (
+            <Loader />
+          ) : events.length > 0 ? (
+            events.map((event) => (
+              <article
+                key={event.id}
+                className="flex flex-col justify-between rounded-2xl overflow-hidden bg-white shadow-md border border-gray-100 hover:rounded-bl-none hover:border-[var(--primary)] hover:shadow-lg transition-all duration-300"
+              >
+                <div className="h-48 w-full overflow-hidden">
+                  <img
+                    src={`${import.meta.env.VITE_SUPABASE_PUBLIC_URL}/events/${
+                      event.image
+                    }`}
+                    alt={event.title}
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="p-6">
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                      {event.title}
-                    </h3>
+                </div>
 
-                    <div className="flex items-center text-gray-600 mb-3">
-                      <Calendar className="h-4 w-4 mr-2" />
-                      <span>{event.date}</span>
-                    </div>
+                <div className="p-5 flex flex-col flex-grow">
+                  <h2 className="text-xl font-semibold text-gray-800 mb-3 line-clamp-2">
+                    {event.title}
+                  </h2>
 
-                    <div className="flex items-center text-gray-600 mb-3">
-                      <Clock10Icon className="h-4 w-4 mr-2" />
-                      <span>{event.time.slice(0, 5)}</span>
-                    </div>
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-4">
+                    <span className="flex items-center gap-1">
+                      <Calendar size={16} className="text-primary-500" />
+                      {event.date}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock10 size={16} className="text-primary-500" />
+                      {event.time.slice(0, 5)}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MapPin size={16} className="text-primary-500" />
+                      {event.location}
+                    </span>
+                  </div>
 
-                    <div className="flex items-center text-gray-600 mb-4">
-                      <MapPin className="h-4 w-4 mr-2" />
-                      <span>{event.location}</span>
-                    </div>
+                  <p className="text-sm text-gray-600 mb-6 line-clamp-3">
+                    {event.description.length > 155
+                      ? `${event.description.slice(0, 120)}...`
+                      : event.description}
+                  </p>
 
-                    <p className="text-gray-600 mb-4 text-sm">
-                      {event.description.length > 155
-                        ? `${event.description.slice(0, 105)}...`
-                        : event.description}
-                    </p>
-
-                    <div className="flex items-center justify-center">
-                      <ButtonVisit GOto={`/events/${event.id}`} expand={true} />
-                    </div>
+                  <div className="mt-auto">
+                    <ButtonVisit
+                      GOto={`/events/${event.id}`}
+                      text="Voir Détails"
+                    />
                   </div>
                 </div>
-              ))
-            ) : (
-              <div className="text-center w-full">
-                Aucun événement pour l'instant, attendez de nouveaux événements.
-              </div>
-            )}
-          </div>
-        )}
+              </article>
+            ))
+          ) : (
+            <p className="text-center w-full col-span-full text-gray-600 italic">
+              Aucun événement disponible pour le moment. Revenez plus tard pour
+              découvrir les prochains événements.
+            </p>
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
-
-export function ButtonVisit({ GOto, expand }) {
+export function ButtonVisit({ GOto, text = "Voir Plus" }) {
   const navigate = useNavigate();
 
   return (
     <button
       onClick={() => navigate(GOto)}
-      style={{ width: expand && "100%" }}
-      className="group hover:bg-blue-500 bg-amber-400 inline-flex items-center gap-3 text-white font-semibold px-6 py-3 rounded-full cursor-pointer transition-colors duration-300"
+      className="group w-full flex items-center justify-center gap-2 font-medium px-6 py-2.5
+      text-primary-700 border-2 border-primary-600 rounded-xl hover:bg-[var(--primary)] hover:text-[var(--accent-v2)] 
+      transition-all duration-300 ease-out"
     >
-      Voir Plus
-      <span className="relative grid h-6 w-6 place-items-center rounded-full bg-white text-amber-500 overflow-hidden">
-        <ArrowBigRightDash
-          className="absolute -rotate-45 transition-transform duration-300 ease-in-out group-hover:translate-x-full group-hover:-translate-y-full"
-          size={20}
-        />
-        <ArrowBigRightDash
-          className="text-blue-500 -rotate-45 absolute translate-x-[-150%] translate-y-[150%] transition-transform duration-300 ease-in-out delay-100 group-hover:translate-x-0 group-hover:translate-y-0"
-          size={20}
+      <span className="relative z-10">{text}</span>
+      <span className="relative flex items-center justify-center">
+        <ArrowRight
+          size={18}
+          className="transition-transform duration-300 group-hover:translate-x-1"
         />
       </span>
     </button>

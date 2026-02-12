@@ -1,15 +1,14 @@
-/* Centering the loader */
+
 .loading-container {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 500px;
+    height: 250px;
     position: absolute;
     inset: 0;
-    z-index: 9999;
+    z-index: 88;
   }
   
-  /* Loader container */
   .loader {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -20,7 +19,6 @@
     animation: rotateLoader 2s cubic-bezier(0.6, 0.2, 0.1, 1) infinite;
   }
   
-  /* Common cube style */
   .cube {
     width: 35px;
     height: 35px;
@@ -56,8 +54,6 @@
       inset 0 0 8px rgba(0, 228, 255, 0.8),
       inset 3px 3px 8px rgba(0, 50, 120, 0.4);
   }
-  
-  /* Animation delays */
   .cube1 {
     animation-delay: 0s;
   }
@@ -71,7 +67,6 @@
     animation-delay: 0.6s;
   }
   
-  /* Scaling animation */
   @keyframes pulse {
     0%, 100% {
       transform: scale(1);

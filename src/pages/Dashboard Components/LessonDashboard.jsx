@@ -49,13 +49,14 @@ export default function LessonDashboard() {
   };
 
   const filteredCourses = courses.filter((course) => {
-    const matchModule = filterModule === "all" || course.module?.id === parseInt(filterModule);
+    const matchModule =
+      filterModule === "all" || course.module?.id === parseInt(filterModule);
     return matchModule;
   });
 
   const handleModuleChange = (e) => {
     setFilterModule(e.target.value);
-    setErrorFilter(""); 
+    setErrorFilter("");
   };
 
   return (
@@ -76,14 +77,14 @@ export default function LessonDashboard() {
         <ButtonNav text={"Ajouter un cours"} to={"../add-lesson"} />
       </div>
       <div className="bg-white rounded-lg shadow p-6">
-      <SelectDropdown
-        type="modules"
-        value={filterModule}
-        name="module_id"
-        label="Module"
-        Showerror={errorFilter}
-        handleChange={handleModuleChange}
-      />
+        <SelectDropdown
+          type="modules"
+          value={filterModule}
+          name="module_id"
+          label="Module"
+          Showerror={errorFilter}
+          handleChange={handleModuleChange}
+        />
 
         <div className="relative space-y-4 overflow-auto h-[55svh]">
           {loading ? (
@@ -133,12 +134,12 @@ const CoursCard = ({ course, setConfirmDelete, setcourseDelete }) => {
 };
 
 export const SelectDropdown = ({
-  type, 
+  type,
   value,
   name,
   label,
   Showerror,
-  handleChange
+  handleChange,
 }) => {
   const [items, setItems] = useState([]);
 
@@ -154,13 +155,13 @@ export const SelectDropdown = ({
         }
       );
       const data = await res.json();
-      setItems(data[type]); 
+      setItems(data[type]);
     };
     fetchItems();
   }, [type]);
 
   return (
-    <div className="w-full flex flex-col mb-3">
+    <div className="w-full flex flex-col items-end mb-3">
       <label className="block text-xs font-medium text-gray-700 mb-1">
         {label}
       </label>
@@ -170,7 +171,9 @@ export const SelectDropdown = ({
         value={value}
         onChange={handleChange}
       >
-        <option value="all">Sélectionner {type === "modules" ? "un module" : "une filière"}</option>
+        <option value="all">
+          Sélectionner {type === "modules" ? "un module" : "une filière"}
+        </option>
         {items.map((item) => (
           <option key={item.id} value={item.id}>
             {item.name}
@@ -181,4 +184,3 @@ export const SelectDropdown = ({
     </div>
   );
 };
-

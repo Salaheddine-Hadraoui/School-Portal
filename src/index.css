@@ -1,37 +1,121 @@
 @import "tailwindcss";
+
+:root {
+  --text-dark: #020014;
+  --text-white: #fbfbfe;
+  --background: #fbfbfe;
+  --background-dark: #010016;
+  --primary: #07025a;
+  --secondary: #ea2264;
+  --accent: #443dff;
+  --accent-v2: #ffcc00;
+}
+@theme {
+  --animate-wiggle: wiggle 1s ease-in-out infinite;
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-4deg);
+    }
+    50% {
+      transform: rotate(4deg);
+    }
+  }
+}
+
 /* Font style */
-.prompt-medium {
-  font-family: "Prompt", sans-serif;
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Extralight.otf")
+    format("opentype");
+  font-weight: 200;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Light.otf")
+    format("opentype");
+  font-weight: 300;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Regular.otf")
+    format("opentype");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Medium.otf")
+    format("opentype");
   font-weight: 500;
   font-style: normal;
 }
-.prompt-bold {
-  font-family: "Prompt", sans-serif;
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Bold.otf")
+    format("opentype");
   font-weight: 700;
   font-style: normal;
 }
-  .contact
-  {
-    background-image: url('../public/contact-bg.svg');
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Extrabold.otf")
+    format("opentype");
+  font-weight: 800;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Cabinet Grotesk";
+  src: url("./assets/Fonts/Cabinet-Grotesk/CabinetGrotesk-Black.otf")
+    format("opentype");
+  font-weight: 900;
+  font-style: normal;
+}
+
+* {
+  font-family: "Cabinet Grotesk";
+}
+
+.bg-main-blue {
+  background: #090040;
+}
+.text-main-blue {
+  color: #090040;
+}
+
+.prompt-medium {
+  font-family: Cabinet Grotesk, Verdana, Geneva, Tahoma, sans-serif;
+}
+.prompt-bold {
+  font-family: Cabinet Grotesk, Verdana, Geneva, Tahoma, sans-serif;
+}
+.contact {
+  background-image: url("../public/contact-bg.svg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  }
-  
-  /*-----------------------Scroll bar design----------------------------------------*/
-  *::-webkit-scrollbar {
-    height: 10px;
-    width: 10px;
-  }
-  
-  *::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  
-  *::-webkit-scrollbar-thumb {
-    background-color: #00152c;
-    border-radius: 9999px;
-  }
-  
-  /*-------------------------------------------------------------------------------------*/
-  
+}
+
+/*-----------------------Scroll bar design----------------------------------------*/
+*::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #00152c;
+  border-radius: 9999px;
+}
+
+/*--------------------------------- Lesson card ----------------------------------*/
+.lesson-card:hover {
+  box-shadow: -9px -11px 0 var(--primary);
+  transition: 0.7s all;
+  border-bottom-right-radius: 0;
+}

@@ -43,13 +43,14 @@ const Dashboard = () => {
         setUserCount(data.totalUsers);
         setEvents(data.events);
         setWaiting(false);
+        console.table(data);
       })
-      .catch((err) => {
+      .catch(() => {
         dispatch(
           showNotify({
             title: "avertissement",
             text: "Une erreur est survenue lors du chargement des données. Veuillez actualiser la page et réessayer.",
-            success: true,
+            success: false,
           })
         );
         setWaiting(false);
@@ -61,7 +62,7 @@ const Dashboard = () => {
       <h1 className="text-3xl font-bold text-gray-800">Tableau de bord</h1>
 
       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2">
-      <div className="mt-6 flex flex-wrap gap-4 md:order-3">
+        <div className="mt-6 flex flex-wrap gap-4 md:order-3">
           <button
             onClick={() => navigate("add-event")}
             className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
@@ -79,9 +80,9 @@ const Dashboard = () => {
           </button>
         </div>
         <div className="bg-white shadow rounded-xl p-6 hover:shadow-md transition">
-          <div className="flex items-center justify-between space-x-2 mb-4">
-            <div>
-              <CalendarDays className="w-5 h-5 text-blue-600" />
+          <div className="flex items-start justify-between space-x-2 mb-4">
+            <div className="flex items-start gap-1.5 ">
+              <CalendarDays className="w-18 h-18 text-blue-600" />
               <h2 className="text-lg font-semibold text-gray-800">
                 Événements aujourd'hui
               </h2>
@@ -89,9 +90,9 @@ const Dashboard = () => {
             <div>
               <button
                 onClick={() => navigate("events")}
-                className="py-2 px-3.5 hover:underline text-indigo-600"
+                className="pt-[0.8px] pb-2 px-3.5 hover:underline text-indigo-600"
               >
-                Voir plus Evenement
+                Voir plus
               </button>
             </div>
           </div>
@@ -100,7 +101,9 @@ const Dashboard = () => {
               <LoaderIcon className="h-8 w-8 text-blue-600 animate-spin" />
             </div>
           ) : events.length === 0 ? (
-            <p className="text-gray-500">Aucun événement aujourd'hui.</p>
+            <p className="text-gray-500 text-center">
+              Aucun événement aujourd'hui.
+            </p>
           ) : (
             <ul className="space-y-3">
               {events.map((event) => (
@@ -113,14 +116,13 @@ const Dashboard = () => {
                     <Clock className="w-4 h-4" />
                     <span>{event.time}</span>
                     <MapPin className="w-4 h-4 ml-4" />
-                    <span>{event.location }</span>
+                    <span>{event.location}</span>
                   </div>
                 </li>
               ))}
             </ul>
           )}
         </div>
-
 
         <div className="bg-white shadow rounded-xl p-6 flex items-center space-x-4 hover:shadow-md transition">
           <div className="bg-indigo-100 text-indigo-600 p-3 rounded-full">
@@ -131,8 +133,6 @@ const Dashboard = () => {
             <h2 className="text-2xl font-semibold">{userCount}</h2>
           </div>
         </div>
-
-        
       </div>
     </div>
   );

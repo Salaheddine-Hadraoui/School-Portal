@@ -1,17 +1,24 @@
-import { useState, useRef, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { ButtonVisit } from '../pages/EventsPage';
+import { useState, useRef, useEffect } from "react";
+import {
+  ArrowUpRightIcon,
+  Calendar1Icon,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 function ArrowBtn({ onClick, direction }) {
   return (
     <button
       onClick={onClick}
-      className={`group absolute ${direction === 'right' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 bg-yellow-100 hover:bg-yellow-400 border-2 border-amber-300 rounded-full px-2 py-4 backdrop-blur-sm transition-all`}
+      className={`group absolute cursor-pointer ${
+        direction === "right" ? "right-4" : "left-4"
+      } top-1/2 -translate-y-1/2 border-2 border-white rounded-full px-2 py-4 backdrop-blur-sm transition-all`}
     >
-      {direction === 'right' ? (
-        <ChevronRight className="h-6 w-6 text-yellow-400 group-hover:text-white" />
+      {direction === "right" ? (
+        <ChevronRight className="h-6 w-6 text-white group-hover:h-10 group-hover:w-10 duration-150" />
       ) : (
-        <ChevronLeft className="h-6 w-6 text-yellow-400 group-hover:text-white" />
+        <ChevronLeft className="h-6 w-6 text-white group-hover:h-10 group-hover:w-10 duration-150" />
       )}
     </button>
   );
@@ -20,6 +27,7 @@ function ArrowBtn({ onClick, direction }) {
 export default function EventCarousel({ events }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const intervalRef = useRef(null);
+  const navigtae = useNavigate();
 
   useEffect(() => {
     startAutoSlide();
@@ -53,14 +61,18 @@ export default function EventCarousel({ events }) {
     startAutoSlide();
   };
 
+  const visitEvent = (eventUrl) => {
+    return navigtae(eventUrl);
+  };
+
   function handleEventImage(image) {
     return image
-      ? `${import.meta.env.VITE_WEB_URL}/storage/${image}`
-      : './back-up/ista-ntic-bm.jpg' || './back-up/default-event.jpg';
+      ? `${import.meta.env.VITE_SUPABASE_PUBLIC_URL}/events/${image}`
+      : "./back-up/ista-ntic-bm.jpg" || "./back-up/default-event.jpg";
   }
 
   return (
-    <div className="relative w-full h-[85svh] overflow-hidden rounded-xl">
+    <div className="relative w-full h-[95svh] overflow-hidden">
       <div
         className="absolute inset-0 flex transition-transform duration-500 ease-in-out"
         style={{ transform: `translateX(-${currentIndex * 100}%)` }}
@@ -71,28 +83,35 @@ export default function EventCarousel({ events }) {
             className="relative w-full h-full flex-shrink-0 bg-gradient-to-b from-black/95 via-transparent to-transparent"
             style={{
               backgroundImage: `url(${handleEventImage(event.image)})`,
-              backgroundSize: 'cover',
-              backgroundPosition: 'center',
+              backgroundSize: "cover",
+              backgroundPosition: "center",
             }}
           >
-            {/* Dark Overlay */}
-            <div className="absolute inset-0 bg-black opacity-50"></div> {/* Added dark overlay */}
-            <div className="absolute inset-0 flex flex-col justify-center items-center text-white p-8 bg-gradient-to-t from-black/95 via-transparent to-transparent ">
-              <h2 className="text-amber-500 text-2xl md:text-[5rem] font-bold mb-4 text-center">
+            <div className="absolute inset-0 bg-black opacity-50"></div>{" "}
+            <div className="absolute inset-0 text-white p-8 bg-gradient-to-t from-black/95 via-transparent to-transparent">
+              <h2 className="text-4xl md:text-[8rem] font-bold my-4">
                 {event.title}
               </h2>
-              <p className="text-amber-300 text-xl md:text-4xl mb-2 font-bold">
-                {event.formated_date}
+              <p className="absolute bottom-20 right-20 text-xl md:text-4xl mb-2 font-bold capitalize">
+                <Calendar1Icon className="inline h-20 w-auto align-middlen- ms-8 mr-2" />
+                <span className="underline">{event.formated_date}</span>
               </p>
-              <p className="text-amber-200 text-xl mt-4">{event.location}</p>
-              <ButtonVisit GOto={`/events/${event.id}`} />
             </div>
+            <button
+              className="bg-[var(--background)] rounded-full p-6 grid items-center
+               absolute bottom-20 left-20 cursor-pointer hover:scale-3d
+               hover:animate-wiggle 
+               transition-all duration-300"
+              onClick={() => visitEvent(`/events/${event.id}`)}
+            >
+              <ArrowUpRightIcon className="md:h-15 w-auto text-[var(--primary)]" />
+            </button>
           </div>
         ))}
       </div>
 
-      <ArrowBtn onClick={prevSlide} direction={'left'} />
-      <ArrowBtn onClick={nextSlide} direction={'right'} />
+      <ArrowBtn onClick={prevSlide} direction={"left"} />
+      <ArrowBtn onClick={nextSlide} direction={"right"} />
 
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2">
         {events.map((_, index) => (
@@ -100,7 +119,7 @@ export default function EventCarousel({ events }) {
             key={index}
             onClick={() => setCurrentIndex(index)}
             className={`w-2 h-2 rounded-full transition-all ${
-              index === currentIndex ? 'bg-white w-4' : 'bg-white/50'
+              index === currentIndex ? "bg-white w-4" : "bg-white/50"
             }`}
           />
         ))}

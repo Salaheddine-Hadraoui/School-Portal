@@ -4,10 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "wait-on http://127.0.0.1:8000 --timeout 60000 && vite",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
+  },
+  "turbo": {
+    "dependsOn": [
+      "^dev"
+    ]
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.6.1",
